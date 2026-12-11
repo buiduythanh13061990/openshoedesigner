@@ -34,7 +34,6 @@
 #include "../3D/AffineTransformMatrix.h"
 #include "../3D/Vector3.h"
 
-#include <bits/stdint-uintn.h>
 #include <cmath>
 #include <cstdint>
 #include <iostream>

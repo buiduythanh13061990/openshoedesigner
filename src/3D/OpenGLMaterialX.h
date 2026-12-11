@@ -52,8 +52,8 @@
 
 #include "OpenGLShader.h"
 
-#include <bits/stdint-uintn.h>
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <map>
 #include <regex>

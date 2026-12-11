@@ -28,9 +28,8 @@
 
 #include "Geometry.h"
 
-#include <bits/stdint-intn.h>
-#include <bits/stdint-uintn.h>
 #include <cmath>
+#include <cstdint>
 #include <iostream>
 #include <sstream>
 #include <stddef.h>
