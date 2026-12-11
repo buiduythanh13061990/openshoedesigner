@@ -18,6 +18,10 @@ jobs:
         shell: pwsh
         run: |
           vcpkg install wxwidgets:x64-windows
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          C:\vcpkg\vcpkg.exe install eigen3:x64-windows
 
       - name: Configure CMake
         shell: pwsh
