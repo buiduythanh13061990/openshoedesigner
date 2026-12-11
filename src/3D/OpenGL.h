@@ -65,6 +65,9 @@
 
 #ifdef __WIN
 #ifdef _MSC_VER
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <GL/glew.h>

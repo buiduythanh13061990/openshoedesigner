@@ -179,7 +179,7 @@ void Polynomial3::Transform(std::function<Vector3(Vector3)> func) {
 	auto by = y.GetBezier();
 	auto bz = z.GetBezier();
 
-	uint_fast8_t N = std::min(bx.size(), std::min(by.size(), bz.size()));
+	uint_fast8_t N = (std::min)(bx.size(), (std::min)(by.size(), bz.size()));
 
 	if (N == 1) {
 		const Vector3 v0 = func(Vector3{ bx[0], by[0], bz[0] });

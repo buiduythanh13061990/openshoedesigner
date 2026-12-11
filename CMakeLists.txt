@@ -5,6 +5,10 @@ project("openshoedesigner" DESCRIPTION "Open Source Shoe Design" VERSION 0.2 LAN
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
+if(MSVC)
+	add_compile_definitions(NOMINMAX)
+endif()
+
 set(SOURCE_DIR ${CMAKE_CURRENT_LIST_DIR}/src)
 
 # Portable replacements for GNU/POSIX math constants used throughout the
