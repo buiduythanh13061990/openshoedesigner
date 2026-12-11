@@ -3,7 +3,9 @@ file(GLOB files_library_3d "./*.cpp" "./glad/*.c")
 add_library(library_3d STATIC ${files_library_3d})
 
 target_compile_features(library_3d PRIVATE cxx_std_17)
-set(CMAKE_CXX_FLAGS	"${CMAKE_CXX_FLAGS} -Wno-write-strings")
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+	target_compile_options(library_3d PRIVATE -Wno-write-strings)
+endif()
 
 find_package(PNG)
 if(PNG_FOUND)

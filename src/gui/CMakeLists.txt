@@ -3,7 +3,9 @@ file(GLOB files_gui "./*.cpp")
 add_library(gui STATIC ${files_gui})
 
 target_compile_features(gui PRIVATE cxx_std_17)
-set(CMAKE_CXX_FLAGS	"${CMAKE_CXX_FLAGS} -Wno-write-strings")
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+	target_compile_options(gui PRIVATE -Wno-write-strings)
+endif()
 
 find_package(wxWidgets REQUIRED COMPONENTS gl core base html xml adv stc aui ribbon propgrid)
 if(wxWidgets_USE_FILE) # not defined in CONFIG mode
