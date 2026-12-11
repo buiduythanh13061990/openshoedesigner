@@ -25,6 +25,9 @@
 ///////////////////////////////////////////////////////////////////////////////
 #include "FootModelLoad.h"
 
+#include <sstream>
+#include <stdexcept>
+
 FootModelLoad::FootModelLoad() {
 	out = std::make_shared<FootModel>();
 }

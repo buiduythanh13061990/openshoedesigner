@@ -88,29 +88,24 @@ Design::Design() {
 	vertices.emplace_back(-1, 1.1);
 	vertices.emplace_back(1, 1.1);
 
-	edges.emplace_back((std::initializer_list<size_t> ) { 0, 3, 2 });
-	edges.emplace_back((std::initializer_list<size_t> ) { 5, 6, 14, 13 });
-	edges.emplace_back((std::initializer_list<size_t> ) { 8, 9 });
-	edges.emplace_back((std::initializer_list<size_t> ) { 11, 12 });
-	edges.emplace_back((std::initializer_list<size_t> ) { 1, 7, 4, 10 });
-	edges.emplace_back((std::initializer_list<size_t> ) { 10, 16, 15, 19 });
-	edges.emplace_back((std::initializer_list<size_t> ) { 17, 18, 0 });
-	edges.emplace_back(
-			(std::initializer_list<size_t> ) { 20, 2, 5, 13, 17, 20 });
+	edges.push_back(PatchEdge({ 0, 3, 2 }));
+	edges.push_back(PatchEdge({ 5, 6, 14, 13 }));
+	edges.push_back(PatchEdge({ 8, 9 }));
+	edges.push_back(PatchEdge({ 11, 12 }));
+	edges.push_back(PatchEdge({ 1, 7, 4, 10 }));
+	edges.push_back(PatchEdge({ 10, 16, 15, 19 }));
+	edges.push_back(PatchEdge({ 17, 18, 0 }));
+	edges.push_back(PatchEdge({ 20, 2, 5, 13, 17, 20 }));
 
-	edges.emplace_back((std::initializer_list<size_t> ) { 0, 21 });
-	edges.emplace_back((std::initializer_list<size_t> ) { 21, 22, 23, 21 });
+	edges.push_back(PatchEdge({ 0, 21 }));
+	edges.push_back(PatchEdge({ 21, 22, 23, 21 }));
 
-//	edges.emplace_back((std::initializer_list<size_t> ) { 2, 16, 3 });
+//	edges.push_back(PatchEdge({ 2, 16, 3 }));
 
-	patches.emplace_back((std::initializer_list<size_t> ) { 2, 3, 1, 7 },
-			"Cap");
-	patches.emplace_back((std::initializer_list<size_t> ) { 0, 6, 7, 4, 5, 1 },
-			"Vamp");
-	patches.emplace_back((std::initializer_list<size_t> ) { 0, 6, 7 },
-			"Counter");
-	patches.emplace_back((std::initializer_list<size_t> ) { 0, 4, 5, 6, 8, 9 },
-			"Shaft");
+	patches.push_back(Patch({ 2, 3, 1, 7 }, "Cap"));
+	patches.push_back(Patch({ 0, 6, 7, 4, 5, 1 }, "Vamp"));
+	patches.push_back(Patch({ 0, 6, 7 }, "Counter"));
+	patches.push_back(Patch({ 0, 4, 5, 6, 8, 9 }, "Shaft"));
 
 	constraints.emplace_back(Constraint::VertexOnEdge(1, 0));
 	constraints.emplace_back(Constraint::VertexOnEdge(19, 6));

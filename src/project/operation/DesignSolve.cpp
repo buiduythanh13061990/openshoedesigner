@@ -26,6 +26,7 @@
 
 #include "DesignSolve.h"
 
+#include <algorithm>
 #include <sstream>
 #include <stdexcept>
 #include <iostream>
