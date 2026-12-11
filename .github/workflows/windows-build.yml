@@ -10,18 +10,37 @@ jobs:
   build-windows:
     runs-on: windows-2022
 
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\vcpkg-cache
+
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Install wxWidgets
+      - name: Create cache directory
         shell: pwsh
         run: |
-          vcpkg install wxwidgets:x64-windows
+          New-Item -ItemType Directory -Force -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" | Out-Null
+
+      - name: Restore vcpkg cache
+        uses: actions/cache/restore@v4
+        with:
+          path: vcpkg-cache
+          key: vcpkg-win2022-x64-deps-v2
+          restore-keys: |
+            vcpkg-win2022-x64-deps-
+
       - name: Install dependencies
         shell: pwsh
         run: |
-          C:\vcpkg\vcpkg.exe install eigen3:x64-windows
+          vcpkg install wxwidgets:x64-windows glew:x64-windows
+
+      - name: Save vcpkg cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: vcpkg-cache
+          key: vcpkg-win2022-x64-deps-v2
 
       - name: Configure CMake
         shell: pwsh
@@ -32,7 +51,9 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
 
       - name: Build Release
-        run: cmake --build build --config Release
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel 4
 
       - name: Upload build output
         if: success()
