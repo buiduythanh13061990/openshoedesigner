@@ -33,7 +33,7 @@ jobs:
       - name: Install dependencies
         shell: pwsh
         run: |
-          vcpkg install wxwidgets:x64-windows glew:x64-windows
+          vcpkg install wxwidgets:x64-windows glew:x64-windows eigen3:x64-windows
 
       - name: Save vcpkg cache
         if: always()
