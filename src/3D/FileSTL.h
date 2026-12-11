@@ -46,12 +46,14 @@
 
 #include "FileGeometry.h"
 
+#include <filesystem>
 #include <iostream>
 #include <string>
 
 class FileSTL: public FileGeometry {
 public:
 	explicit FileSTL(const std::string &filename_);
+	explicit FileSTL(const std::filesystem::path &filename_);
 	explicit FileSTL(std::istream *stream);
 	virtual ~FileSTL() = default;
 

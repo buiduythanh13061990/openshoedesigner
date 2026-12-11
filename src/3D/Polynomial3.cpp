@@ -182,7 +182,7 @@ void Polynomial3::Transform(std::function<Vector3(Vector3)> func) {
 	uint_fast8_t N = std::min(bx.size(), std::min(by.size(), bz.size()));
 
 	if (N == 1) {
-		const Vector3 v0 = func( { bx[0], by[0], bz[0] });
+		const Vector3 v0 = func(Vector3{ bx[0], by[0], bz[0] });
 		x = Polynomial::ByBezier(v0.x);
 		y = Polynomial::ByBezier(v0.y);
 		z = Polynomial::ByBezier(v0.z);

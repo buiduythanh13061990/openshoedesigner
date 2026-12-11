@@ -67,8 +67,8 @@
 #ifdef _MSC_VER
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <GL/glew.h>
 #include <GL/GLU.h>
-#include <GL/GL.h>
 #else
 #include <GL/glu.h>
 #include <GL/gl.h>

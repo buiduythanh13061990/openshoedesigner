@@ -104,7 +104,7 @@ public:
 	class Variable {
 	public:
 		enum Direction {
-			VAR, PARAM, IN, OUT, UNIFORM
+			VARIABLE, PARAMETER, INPUT, OUTPUT, UNIFORM
 		};
 		Variable(Direction dir_, const std::string &type_,
 				const std::string &name_, int location_ = -1);
@@ -114,7 +114,7 @@ public:
 
 		bool operator<(const Variable &rhs) const;
 
-		Direction dir = Direction::VAR;
+		Direction dir = Direction::VARIABLE;
 		std::string type;
 		std::string name;
 		int location = -1;

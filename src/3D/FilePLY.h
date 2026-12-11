@@ -27,6 +27,8 @@
 #ifndef L3D_FILEPLY_H
 #define L3D_FILEPLY_H
 
+#include <filesystem>
+
 /*!\class FilePLY
  * \ingroup File3D
  * \brief Reading and writing PLY 3D files
@@ -146,6 +148,7 @@ private:
 	};
 public:
 	explicit FilePLY(const std::string &filename_);
+	explicit FilePLY(const std::filesystem::path &filename_);
 	explicit FilePLY(std::istream *stream);
 	explicit FilePLY(std::ostream *stream);
 

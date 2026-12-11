@@ -36,6 +36,7 @@
 
 #include <wx/string.h>
 #include <wx/config.h>
+#include <wx/filename.h>
 
 class CollectionFilepaths {
 public:

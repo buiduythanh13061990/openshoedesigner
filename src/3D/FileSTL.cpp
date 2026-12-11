@@ -37,6 +37,10 @@ FileSTL::FileSTL(const std::string &filename_) :
 		FileGeometry(filename_) {
 }
 
+FileSTL::FileSTL(const std::filesystem::path &filename_) :
+		FileGeometry(filename_.string()) {
+}
+
 FileSTL::FileSTL(std::istream *stream) :
 		FileGeometry(stream) {
 }

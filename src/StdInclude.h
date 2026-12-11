@@ -27,7 +27,9 @@
 #ifndef STDINC_H
 #define STDINC_H
 
+#if !defined(_MSC_VER)
 #pragma GCC system_header
+#endif
 
 // check if to use precompiled headers: do it for most Windows compilers unless
 // explicitly disabled by defining NOPCH

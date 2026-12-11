@@ -40,6 +40,10 @@ FilePLY::FilePLY(const std::string &filename_) :
 		FileGeometry(filename_) {
 }
 
+FilePLY::FilePLY(const std::filesystem::path &filename_) :
+		FileGeometry(filename_.string()) {
+}
+
 FilePLY::FilePLY(std::istream *stream) :
 		FileGeometry(stream) {
 }

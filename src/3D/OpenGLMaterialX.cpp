@@ -550,13 +550,13 @@ bool OpenGLMaterialX::Variable::operator <(const Variable &rhs) const {
 
 std::string OpenGLMaterialX::Variable::operator ()() const {
 	std::ostringstream out;
-	if (dir == Direction::VAR) {
+	if (dir == Direction::VARIABLE) {
 		out << "var_";
-	} else if (dir == Direction::PARAM) {
+	} else if (dir == Direction::PARAMETER) {
 		out << "param_";
-	} else if (dir == Direction::IN) {
+	} else if (dir == Direction::INPUT) {
 		out << "in_";
-	} else if (dir == Direction::OUT) {
+	} else if (dir == Direction::OUTPUT) {
 		out << "out_";
 	} else if (dir == Direction::UNIFORM) {
 		out << "uni_";
@@ -573,19 +573,19 @@ std::string OpenGLMaterialX::Variable::operator ()() const {
 
 std::string OpenGLMaterialX::Variable::ToDeclaration() const {
 	std::ostringstream out;
-	if (location >= 0 && (dir == Direction::IN || dir == Direction::OUT))
+	if (location >= 0 && (dir == Direction::INPUT || dir == Direction::OUTPUT))
 		out << "layout (location = " << location << ") ";
 	// Only for 4.20+ GLSL:
 	//	if (location >= 0 && dir == Direction::UNIFORM)
 	//		out << "layout (binding = " << location << ") ";
 
-	if (dir == Direction::IN) {
+	if (dir == Direction::INPUT) {
 		out << "in ";
-	} else if (dir == Direction::OUT) {
+	} else if (dir == Direction::OUTPUT) {
 		out << "out ";
 	} else if (dir == Direction::UNIFORM) {
 		out << "uniform ";
-	} else if (dir == Direction::VAR) {
+	} else if (dir == Direction::VARIABLE) {
 	} else {
 		std::ostringstream out;
 		out << __FILE__ << ":" << __LINE__ << ": " << __FUNCTION__ << ": ";
@@ -601,7 +601,7 @@ std::string OpenGLMaterialX::Variable::ToDeclaration() const {
 
 std::string OpenGLMaterialX::Variable::ToDefinition() const {
 	std::ostringstream out;
-	if (dir != Direction::PARAM && dir != Direction::VAR)
+	if (dir != Direction::PARAMETER && dir != Direction::VARIABLE)
 		throw std::runtime_error(
 				"OpenGLMaterialX::Variable::ToDefinition - This Direction is not used in the Definition.");
 	if (!type.empty())
@@ -654,7 +654,7 @@ OpenGLMaterialX::Variable OpenGLMaterialX::Port::ToDefinition(std::ostream &out,
 		const std::string &param, const std::string &requiredType) const {
 
 	string type_ = OpenGLMaterialX::ToGlslType(type);
-	Variable var(Variable::PARAM, requiredType, name);
+	Variable var(Variable::PARAMETER, requiredType, name);
 	if (requiredType.empty())
 		var.type = type_;
 
@@ -672,7 +672,7 @@ OpenGLMaterialX::Variable OpenGLMaterialX::Node::InputToString(
 		std::ostream &out, const std::string &name_, const std::string &type_,
 		const std::string &param_, const std::string &default_) const {
 
-	Variable var(Variable::PARAM, type_, name_);
+	Variable var(Variable::PARAMETER, type_, name_);
 
 	const auto &idx = inputs.find(name_);
 	if (idx == inputs.end()) {
@@ -705,13 +705,13 @@ void OpenGLMaterialX::Node::GenerateCode(std::ostream &out,
 	//			out << p.second.type << '\n';
 	//		}
 
-	Variable in_frag_pos(Variable::IN, "vec3", "frag_pos");
-	Variable in_view_pos(Variable::IN, "vec3", "view_pos");
-	Variable in_light_pos(Variable::IN, "vec3", "light_pos");
+	Variable in_frag_pos(Variable::INPUT, "vec3", "frag_pos");
+	Variable in_view_pos(Variable::INPUT, "vec3", "view_pos");
+	Variable in_light_pos(Variable::INPUT, "vec3", "light_pos");
 
-	Variable in_tex_pos(Variable::IN, "vec2", "tex_pos");
+	Variable in_tex_pos(Variable::INPUT, "vec2", "tex_pos");
 
-	Variable out_frag_color(Variable::OUT, "vec4", "frag_color");
+	Variable out_frag_color(Variable::OUTPUT, "vec4", "frag_color");
 
 	globals.insert(in_frag_pos);
 	globals.insert(in_view_pos);
@@ -720,7 +720,7 @@ void OpenGLMaterialX::Node::GenerateCode(std::ostream &out,
 
 	globals.insert(out_frag_color);
 
-	Variable param(Variable::PARAM, "vec2", "tex_coords");
+	Variable param(Variable::PARAMETER, "vec2", "tex_coords");
 
 	if (type == "tiledimage") {
 		string outtype = ToGlslType(datatype);
@@ -742,7 +742,7 @@ void OpenGLMaterialX::Node::GenerateCode(std::ostream &out,
 			auto uvtiling = InputToString(out, "uvtiling", "vec2", param(), "");
 			auto uvoffset = InputToString(out, "uvoffset", "vec2", param(), "");
 
-			Variable modified(Variable::VAR, param.type,
+			Variable modified(Variable::VARIABLE, param.type,
 					param.name + "_modified");
 
 			out << '\t' << modified.ToDefinition() << " = " << param();
@@ -792,9 +792,9 @@ void OpenGLMaterialX::Node::GenerateCode(std::ostream &out,
 		out << "{\n";
 		out << '\t' << "// " << type << "\n";
 
-		Variable light_pos(Variable::IN, "vec3", "light_pos");
+		Variable light_pos(Variable::INPUT, "vec3", "light_pos");
 		globals.insert(light_pos);
-		Variable view_pos(Variable::IN, "vec3", "view_pos");
+		Variable view_pos(Variable::INPUT, "vec3", "view_pos");
 		globals.insert(view_pos);
 
 		Variable light_color(Variable::UNIFORM, "vec3", "light_color");
@@ -823,11 +823,11 @@ void OpenGLMaterialX::Node::GenerateCode(std::ostream &out,
 		auto coat_color = InputToString(out, "coat_color", "vec3", param(),
 				"1.0, 1.0, 1.0");
 
-		Variable normal(Variable::VAR, "vec3", "localNormal");
+		Variable normal(Variable::VARIABLE, "vec3", "localNormal");
 
 		Variable local_coord(Variable::UNIFORM, "bool", "local");
 		globals.insert(local_coord);
-		Variable in_normal(Variable::IN, "vec3", "normal");
+		Variable in_normal(Variable::INPUT, "vec3", "normal");
 		globals.insert(in_normal);
 
 //		out
@@ -905,14 +905,14 @@ void OpenGLMaterialX::Node::GenerateCode(std::ostream &out,
 		Variable heightScale(Variable::UNIFORM, "float", "height_scale");
 		globals.insert(heightScale);
 
-		Variable view_dir(Variable::PARAM, "vec3", "view_dir");
+		Variable view_dir(Variable::PARAMETER, "vec3", "view_dir");
 		out << "vec2 " << name;
 		out << "(" << param.ToDefinition() << ", " << view_dir.ToDefinition()
 				<< ")\n";
 		out << "{\n";
 		out << '\t' << "// " << type << "\n";
 
-		Variable curCorr(Variable::VAR, "vec2", "current_coordinates");
+		Variable curCorr(Variable::VARIABLE, "vec2", "current_coordinates");
 
 		out << "\t" << curCorr.ToDefinition() << " = " << param() << ";\n";
 
@@ -922,14 +922,14 @@ void OpenGLMaterialX::Node::GenerateCode(std::ostream &out,
 			return;
 		}
 
-		Variable displacement(Variable::VAR, "float", "displacement");
+		Variable displacement(Variable::VARIABLE, "float", "displacement");
 
 		out << "\t" << displacement.ToDefinition() << " = (1.0 - "
 				<< dmv->second.ToValue(param()) << ");\n";
 
-		Variable numLayers(Variable::VAR, "float", "numLayers");
-		Variable layerDepth(Variable::VAR, "float", "layerDepth");
-		Variable currLayerDepth(Variable::VAR, "float", "currentLayerDepth");
+		Variable numLayers(Variable::VARIABLE, "float", "numLayers");
+		Variable layerDepth(Variable::VARIABLE, "float", "layerDepth");
+		Variable currLayerDepth(Variable::VARIABLE, "float", "currentLayerDepth");
 
 		out << "\t" << "const float minLayers = 8;\n";
 		out << "\t" << "const float maxLayers = 32;\n";
@@ -949,7 +949,7 @@ void OpenGLMaterialX::Node::GenerateCode(std::ostream &out,
 			out << " * " << scale();
 		out << " * " << heightScale() << ";\n";
 
-		Variable delta(Variable::VAR, "vec2", "deltaTexCoords");
+		Variable delta(Variable::VARIABLE, "vec2", "deltaTexCoords");
 		out << "\t" << delta.ToDefinition() << " = P / " << numLayers()
 				<< ";\n";
 
@@ -971,18 +971,18 @@ void OpenGLMaterialX::Node::GenerateCode(std::ostream &out,
 		out << '\t' << "// " << type << "\n";
 
 		const Port &ref = inputs.at("surfaceshader");
-		Variable var_out(Variable::VAR, "vec4", "out");
+		Variable var_out(Variable::VARIABLE, "vec4", "out");
 		if (HasInput("displacementshader")) {
-			Variable modified(Variable::VAR, in_tex_pos.type,
+			Variable modified(Variable::VARIABLE, in_tex_pos.type,
 					in_tex_pos.name + "_modified");
 
-			Variable view_dir(Variable::VAR, "vec3", "view_dir");
+			Variable view_dir(Variable::VARIABLE, "vec3", "view_dir");
 
 			const Port &refd = inputs.at("displacementshader");
 			out << '\t' << view_dir.ToDefinition() << " = normalize("
 					<< in_view_pos();
 			out << " - " << in_frag_pos() << ");\n";
-			Variable shift(Variable::VAR, "vec2", "shift");
+			Variable shift(Variable::VARIABLE, "vec2", "shift");
 			Variable displacementstrength(Variable::UNIFORM, "float",
 					"diplacement_strength");
 			globals.insert(displacementstrength);
