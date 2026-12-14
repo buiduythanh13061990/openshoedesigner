@@ -63,7 +63,7 @@
 #include <array>
 #include <string>
 
-class Vector3;
+struct Vector3;
 
 class alignas(32) AffineTransformMatrix {
 public:
