@@ -21,6 +21,8 @@ target_compile_definitions(library_3d PRIVATE USE_EIGEN)
 
 find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
+find_package(libzip CONFIG REQUIRED)
+target_compile_definitions(library_3d PRIVATE USE_LIBZIP)
 
 find_package(wxWidgets REQUIRED COMPONENTS gl core base html xml adv ribbon propgrid)
 include(UsewxWidgets)
@@ -33,5 +35,6 @@ target_link_libraries(library_3d
 	${GLEW_LIBRARIES}
 	${wxWidgets_LIBRARIES}
 	Eigen3::Eigen
+	libzip::zip
 	library_math
 )

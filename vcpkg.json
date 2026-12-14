@@ -1,0 +1,13 @@
+{
+  "name": "openshoedesigner",
+  "version-string": "0.2",
+  "builtin-baseline": "d07e37a8b507a250a09696253b41e1a82df0240e",
+  "dependencies": [
+    "eigen3",
+    "glew",
+    "libjpeg-turbo",
+    "libpng",
+    "libzip",
+    "wxwidgets"
+  ]
+}

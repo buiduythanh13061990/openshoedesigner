@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-windows:
     runs-on: windows-2022
@@ -22,25 +26,56 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" | Out-Null
 
+      - name: Fingerprint vcpkg toolchain
+        id: vcpkg-version
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (-not (Test-Path $vswhere)) {
+            throw "Could not locate Visual Studio Installer's vswhere.exe"
+          }
+          $vsPath = & $vswhere -latest -products '*' -property installationPath
+          $toolsetVersionPath = Join-Path $vsPath 'VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt'
+          if (-not (Test-Path $toolsetVersionPath)) {
+            throw "Could not locate the installed MSVC toolset version"
+          }
+          $windowsKitsPath = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\Include'
+          $sdkVersion = Get-ChildItem $windowsKitsPath -Directory |
+            Sort-Object Name -Descending |
+            Select-Object -First 1 -ExpandProperty Name
+          if (-not $sdkVersion) {
+            throw "Could not determine the installed Windows SDK version"
+          }
+          $vcpkgVersion = (vcpkg version | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not determine the vcpkg version"
+          }
+          $msvcVersion = (Get-Content $toolsetVersionPath -Raw).Trim()
+          $fingerprintInput = "$vcpkgVersion`n$msvcVersion`n$sdkVersion"
+          $bytes = [System.Text.Encoding]::UTF8.GetBytes($fingerprintInput)
+          $hash = [System.Security.Cryptography.SHA256]::HashData($bytes)
+          "fingerprint=$([Convert]::ToHexString($hash).ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+
       - name: Restore vcpkg cache
         uses: actions/cache/restore@v4
+        id: vcpkg-cache
         with:
           path: vcpkg-cache
-          key: vcpkg-win2022-x64-deps-v2
+          key: vcpkg-win2022-x64-deps-${{ hashFiles('vcpkg.json') }}-${{ steps.vcpkg-version.outputs.fingerprint }}
           restore-keys: |
             vcpkg-win2022-x64-deps-
 
       - name: Install dependencies
         shell: pwsh
         run: |
-          vcpkg install wxwidgets:x64-windows glew:x64-windows eigen3:x64-windows
+          vcpkg install --triplet x64-windows
 
       - name: Save vcpkg cache
-        if: always()
+        if: success() && steps.vcpkg-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: vcpkg-cache
-          key: vcpkg-win2022-x64-deps-v2
+          key: vcpkg-win2022-x64-deps-${{ hashFiles('vcpkg.json') }}-${{ steps.vcpkg-version.outputs.fingerprint }}
 
       - name: Configure CMake
         shell: pwsh

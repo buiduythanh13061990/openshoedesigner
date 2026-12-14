@@ -140,3 +140,13 @@ Running OpenShoeDesigner:
 ```shell
 ./openshoedesigner
 ```
+
+### Windows dependencies
+
+The dependencies used by the Windows build are declared in `vcpkg.json`. Configure with the vcpkg toolchain file to have CMake install them automatically:
+
+```powershell
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
+  -DCMAKE_TOOLCHAIN_FILE="<vcpkg-root>/scripts/buildsystems/vcpkg.cmake"
+cmake --build build --config Release --parallel 4
+```

@@ -76,7 +76,8 @@ void OpenGLMaterialX::Delete() {
 void OpenGLMaterialX::Load(const std::filesystem::path &filename_) {
 #ifdef USE_LIBZIP
 	int err = 0;
-	zip_t *zip_file_handle = zip_open(filename_.c_str(), ZIP_RDONLY, &err);
+	const auto filename_utf8 = filename_.u8string();
+	zip_t *zip_file_handle = zip_open(filename_utf8.c_str(), ZIP_RDONLY, &err);
 
 	if (!zip_file_handle) {
 		zip_error_t ziperror;
@@ -159,8 +160,9 @@ void OpenGLMaterialX::Load(const std::filesystem::path &filename_) {
 
 	GLuint textureUnit = 0;
 	for (auto &image : images) {
+		const auto image_filename_utf8 = image.second.filename.u8string();
 		zip_file_t *imagefile = zip_fopen(zip_file_handle,
-				image.second.filename.c_str(), 0);
+				image_filename_utf8.c_str(), 0);
 		if (!imagefile) {
 			zip_error_t ziperror;
 			zip_error_init_with_code(&ziperror, err);
